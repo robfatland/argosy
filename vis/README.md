@@ -19,3 +19,4 @@ This folder `~/argosy/vis` contains files for the **plotting scripts behind
 
 - Figures are written to `~/ooi/<site>/visualizations/`; key charts are copied to `../images/`.
 - Docs: `../Visualization.md`. Notebook: `../chapters/Visualizations.ipynb`.
+- `pvd_column_animate.py` -- 3-D animation (mp4) of hourly progressive vector diagrams for every ADCP depth bin around a 200 m pole; shows whether the column drifts together or disperses with depth.

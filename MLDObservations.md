@@ -44,6 +44,21 @@ See also the "annotation problem" framing in the `argosy-conventions` steering f
 ## Observations
 
 
+### On MLD label uncertainty (Rob, 26-NOV-2026)
+
+The MLD pick is frequently arbitrary, because of signal noise and because real profiles depart
+from the ideal form (uniform layer, sharp base, clean cline). So we do not try to fit or explain
+MLDs that disagree widely between T, S and DO for the same profile. If they spread more than
+about 10 m, that is much more likely a consequence of label choice than of ocean structure. For
+now, charts show all three sensors plus their mean (grey dot), and flag profiles whose spread
+exceeds 10 m (hollow grey dot). This applies to ascent and descent labels alike (descent labels:
+`mld_labels_sb_science_descent_R.csv`, see `DescentData.md`).
+
+Open topic: the T/S/DO mean is currently unweighted. It could be weighted per sensor, for example
+by the sharpness of the elbow at the base of the mixed layer (a sharp transition gives a more
+trustworthy pick than a gradual one). Not pursued yet.
+
+
 ### From Rob Training
 
 
@@ -136,6 +151,15 @@ Using `--science` and a date range compiles MLD data separately from the trainin
 
 
 - Rob, 13-NOV-2026. sb GPI 17963 mid-April extended duration DO inversion layer very small but persisting. As a precursor to the later big one: Is there a Chlor-A signal here as well?
+
+
+- Rob, 19-NOV-2026. ab (NOT SB!!) GPI 17418 early January 2024 Temperature: The thermocline is exceedingly sharp and at the bottom rolls over into a structured vertical; altogether resembling a shelf. Moreover by 17424 the vertical structure includes a temperature inversion that persists through much of January. It will disappear and reappear; about 120 meters, quite wide.
+
+
+- Rob, 19-NOV-2026. ab (NOT SB!!) GPI 17447 Jan 12 Salinity: Thin (5m) inversion layer, persists for 5+ days to GPI 17492 JAN 17; good self-coincidence example. Actually after a hiatus of a few profiles it returned and lasted at least into February!
+
+
+- Rob, 27-NOV-2026. sb (NOT AB!!!) GPI 17067 Jan 9 DO, Ascent vs Descent. Interesting erratic ascent signal in dissolved oxygen from 105 to 70 meters suggesting sensor error: Compare the descent and there is still some structure present but with a big 45 umol/kg shift towards nominal. Then look at salinity: Agreement, normal. Then look at temperature: interesting mix of agreement and disagreement. Very difficult to attribute all this. 
 
 
 ### Observations on dissolved oxygen near-surface inversions

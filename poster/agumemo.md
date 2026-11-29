@@ -6,6 +6,47 @@ technical guide for the AGU26 poster. This file lives in `~/argosy/poster/`; it 
 Jupyter Book.
 
 
+## Part 0. Poster narrative
+
+
+- Heave: Vertical displacement of water layers
+    - ...measured as a change in the depth of an isopycnal
+    - ...cause: internal waves and internal tides 
+    - ...heave moves the entire density structure vertically...
+        - ...without bringing in new water
+        - ...so every sensor at a fixed depth sees a coincident change
+- isopycnal: see density surface
+- potential density $\sigma_0$: the density a water parcel would have if it was adiabatically moved to a reference pressure (usually the sea surface)
+    - Adiabatic: No change in heat or salt
+    - potential density removes the compressibility of seawater
+    - usually the remainder after subtracting $1000 \; kg \; / \; m^3$
+    - measures true stratification
+    - OOI-provided density is *in situ* so (from T and S) we calculate $\sigma_0$
+- density surface: A set of ocean interior points sharing the same density
+    - usually this refers to potential density
+    - For a profiler the density surface is a time series of depths
+    - Time series comparison: sensor values at a given density (not depth)
+    - *isopycnal* is synonymous with density surface
+    - density is usually monotonic with depth
+        - density inversions are unstable and short-lived
+- MLD labels produce 3 parallel depth signals: T, S, DO
+- Validation step: Introduce descent (+22 to +33 minutes)
+    - Consistently 2.6 m lower MLD on descent: Why?
+        - Tidal correction checked: 1 cm or less, irrelevant
+        - Isopycnal check: Consistently 2 m deeper at the MLD
+            - grows to 10 m deeper at 160 m (not physical)
+            - Therefore we are seeing a descent sample bias
+    - Testing explanations 
+        - This took advantage of 50 second stops on 2 profiles per day
+        - CTD plumbing delay idea worked for oxygen but not T, S
+            - For oxygen that gave a 2.3 m descent bias
+        - One explanation survived: Science pod wake
+            - On descent: sensors are not emerging into undisturbed water
+            - Model this as a memory lag with depth + flush during stops
+                - ...removed most of the bias
+                - ...but not so reliable as to make the descent profile useful for the time-dependent heave analysis
+
+
 ## Part I. The project in one page
 
 **What argosy is.** A research narrative in book form and, at the same time, a working environment
@@ -137,7 +178,7 @@ world, share it. Each folder's own `README.md` has the file list and the next st
 
 - *Orientation:* `ArgosyOverview.md` (start here), `OOIObservatory.md`, `SensorTable.md`, `SETUP.md`, `DeveloperGuide.md`.
 - *Phase 1:* `Sharding.md`, `PostProcessing.md`, `PP05_QCAnalysis.md`, `PP06_Filters.md`, `DescentData.md`, `DataOps.md`, `VectorData.md`.
-- *Phase 2:* `Analysis.md`, `Visualization.md`, `InternalWaves.md`, `tides/TidalAnalysis.md`, `SpectralGraphAnalysis.md`, `CoincidencePlans.md`, `Umbrella.md`, `Testing.md`.
+- *Phase 2:* `Analysis.md`, `Visualization.md`, `InternalWaves.md`, `tides/TidalAnalysis.md`, `SpectralGraphAnalysis.md`, `EpipelagicStructure.md`, `Umbrella.md`, `Testing.md`.
 - *Mixed layer depth:* `MLDAnnotationPlan.md`, `MLDTimeSeries.md`, `MLDObservations.md`, `MLDDataRelease.md`, `MLDModelReflection.md`, `SyntheticMLDPlan.md`.
 - *Strategy and outreach:* `PathCuration.md`, `MakingOOIAIReady.md`, `IONReview.md`, `OOIUsability.md`, `SeekingResearch.md`, `Publishing.md`, `WorkingWithAgenticAI.md`.
 - *Working logs:* `BR.md` (design and reorganization), `DevelopmentLog.md`, `SessionState.md`.
@@ -180,14 +221,14 @@ biogeochemical Argo float (orange circle) on the same axes, ticked at each one's
   more often (9 vs 0.1 per day). Log-log axes.
 - **Middle:** 17 sensors vs 6, and 11 years and counting vs about 5. Dots mean "continues".
 - **Right:** area on a log axis. The SP is a point (a 10 m disc, 7.9e-5 km^2) over 0-200 m. One float
-  covers about 3e5 km^2 over its life; the array of 500 covers the ocean (3.6e8 km^2), 0-2000 m.
+  covers about 1.5e5 km^2 (float 5906296, 2020-2023); the array of 500 covers the ocean (3.6e8 km^2), 0-2000 m.
 
 The argument: Argo gives wide, deep, slow coverage; the SP gives a dense, fast, fixed time series of
 the photic zone. Neither can replace the other, and each can corroborate the other.
 
 Provenance and honesty. Regenerate with `python ~/argosy/argo/compare_sp_argo.py`. Numbers and
-which are guesses are tabulated in `argo/README.md`. Still guesses: Argo 0.5 samples/m, the 5-year
-life, and 3e5 km^2 for one float's footprint. The Argo sensor count (6) is for the floats actually
+which are guesses are tabulated in `argo/README.md`. All three Argo numbers are now sourced (26 Nov 2026):
+0.5 samples/m measured from nearby floats, 5-year life (Riser et al. 2018), 1.5e5 km^2 from float 5906296's track. The Argo sensor count (6) is for the floats actually
 near our sites (CTD + oxygen, nitrate, pH, chlorophyll, backscatter), not the full BGC-Argo suite.
 
 Real overlap exists, which is what makes corroboration possible: float 5906296 passed 8 km from
@@ -200,7 +241,7 @@ comparison has been run yet.
 | Panel | Claim | Supporting work | State |
 |---|---|---|---|
 | 1 Baseline envelopes | Anomalies are defined against per-sensor mean +/- std envelopes | `vis/bundle_chart.py` (meanstd mode), `chapters/Visualizations.ipynb` | built |
-| 2 Self and inter-sensor coincidence | Same anomaly in one sensor over many profiles, or in several sensors | `CoincidencePlans.md`, `sga/` | plan; partly built |
+| 2 Self and inter-sensor coincidence | Same anomaly in one sensor over many profiles, or in several sensors | `EpipelagicStructure.md`, `sga/` | plan; partly built |
 | 3 Pycnocline signals | Internal waves and water-mass emplacement near the pycnocline | `iw/`, `InternalWaves.md` | paused; needs descent data to be revived |
 | 4 Corroboration and open science | External sources agree; everything is reproducible | Argo above; `seastate/` (ERA5, mooring); `Umbrella.md`; Zenodo records | in progress |
 
@@ -241,7 +282,7 @@ Supporting threads that may appear on the poster:
 
 ### III.6 Open items
 
-- Replace the three Argo guesses in the figure with sourced values.
+- Re-render the Argo figure (`python ~/argosy/argo/compare_sp_argo.py`) after the 26 Nov sourcing.
 - Run a real SP-vs-float comparison (Slope Base, 2021-2022).
 - Panels 1-4 on the poster are still placeholders in `AGUPoster.html`.
 

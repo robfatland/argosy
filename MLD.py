@@ -135,10 +135,12 @@ def labels_path(site, block_days, who):
             / f"mld_labels_{site}_block{block_days:02d}_{who}.csv")
 
 
-def science_labels_path(site, who):
-    """Separate SCIENCE label CSV — never touches training. One per site+who."""
+def science_labels_path(site, who, direction="ascent"):
+    """Separate SCIENCE label CSV — never touches training. One per site+who (+direction:
+    descent labels go to their own file, mld_labels_<site>_science_descent_<who>.csv)."""
+    tag = "science_descent" if direction == "descent" else "science"
     return (op.metadata_dir(site, "annotations")
-            / f"mld_labels_{site}_science_{who}.csv")
+            / f"mld_labels_{site}_{tag}_{who}.csv")
 
 
 def load_science_candidates(site, gpi_files, start, end):
@@ -212,10 +214,11 @@ def load_candidates(site, block_days, year=None):
     return df
 
 
-def build_gpi_file_index(site):
-    """Map gpi -> {sensor: Path} across all pp06 years for the four MLD sensors."""
+def build_gpi_file_index(site, direction="ascent"):
+    """Map gpi -> {sensor: Path} across all pp06 years for the four MLD sensors.
+    direction='descent' reads the postproc/pp06_descent tree (V1D shards; see DescentData.md)."""
     idx = {}
-    pp06_base = op.postproc_base(site) / "pp06"
+    pp06_base = op.postproc_base(site) / ("pp06_descent" if direction == "descent" else "pp06")
     if not pp06_base.exists():
         return idx
     for year_dir in sorted(p for p in pp06_base.iterdir() if p.is_dir() and p.name.isdigit()):
@@ -325,13 +328,23 @@ def _apply_filter_impl(vals, filter_key, p1, p2):
 
 class MLDAnnotator:
     def __init__(self, site, block_days, who, start_year=None,
-                 science=False, sci_start=None, sci_end=None):
+                 science=False, sci_start=None, sci_end=None, direction="ascent"):
         self.site = site
         self.block_days = block_days
         self.who = who
         self.science = science
-        self.gpi_files = build_gpi_file_index(site)
-        if science:
+        self.direction = direction
+        self.gpi_files = build_gpi_file_index(site, direction)
+        # Descent mode: also index the ascent pp06 files, drawn as a faint context trace.
+        self.asc_files = build_gpi_file_index(site) if direction == "descent" else None
+        if science and direction == "descent":
+            # Descent science labels: own CSV, never seeded from (ascent) training labels.
+            self.labels_path = science_labels_path(site, who, direction)
+            if not self.labels_path.exists():
+                self.labels_path.parent.mkdir(parents=True, exist_ok=True)
+                pd.DataFrame(columns=LABEL_COLUMNS).to_csv(self.labels_path, index=False)
+            self.candidates = load_science_candidates(site, self.gpi_files, sci_start, sci_end)
+        elif science:
             # Contiguous time-range mode -> science CSV (seeded once from training), its own
             # candidate list = every pp06 GPI in [sci_start, sci_end]. Never touches training.
             self.labels_path = science_labels_path(site, who)
@@ -518,6 +531,12 @@ class MLDAnnotator:
         gpi = int(row["gpi"])
         ts = pd.Timestamp(row["timestamp"]).strftime("%Y-%m-%d")
 
+        if self.asc_files is not None:
+            # Descent mode: faint ascent trace (same GPI) behind, as context only.
+            za, va = load_profile(self.asc_files, gpi, self.active_sensor)
+            if za is not None and len(za):
+                self.ax.plot(va, za, color="gray", lw=1.0, alpha=0.35, zorder=0)
+
         if depth is None or len(depth) == 0:
             self.ax.text(0.5, 0.5, f"No {self.active_sensor} data for GPI {gpi}",
                          ha="center", va="center", transform=self.ax.transAxes)
@@ -584,8 +603,17 @@ class MLDAnnotator:
             else:
                 status = f"{float(r['mld_depth']):.1f} m"
         mode = "advance-on-click" if self.auto_advance else "stay-on-click"
+        dtag = ""
+        if self.direction == "descent":
+            dtag = "DESCENT (gray = ascent)  "
+            f = self.gpi_files.get(gpi, {}).get(self.active_sensor)
+            try:
+                if f is not None and f.stem.split("_")[7] in ("4", "9"):
+                    dtag = "DESCENT, PAUSED (idx " + f.stem.split("_")[7] + ")  "
+            except IndexError:
+                pass
         self.fig.suptitle(
-            f"MLD [{self.site}/{self.who}]  GPI {gpi}  {ts}  "
+            f"{dtag}MLD [{self.site}/{self.who}]  GPI {gpi}  {ts}  "
             f"[{self.idx + 1}/{len(self.candidates)}]  |  {short} ({status})  "
             f"|  filter={self.filter_key}  |  {mode}",
             fontsize=11, fontweight="bold")
@@ -841,14 +869,23 @@ def main():
                          "CSV (seeded once from training), never touching the training labels.")
     ap.add_argument("--start", default=None, help="science mode: range start YYYY-MM-DD")
     ap.add_argument("--end", default=None, help="science mode: range end YYYY-MM-DD")
+    ap.add_argument("--direction", choices=("ascent", "descent"), default="ascent",
+                    help="descent: label pp06_descent profiles (science mode only) into "
+                         "mld_labels_<site>_science_descent_<who>.csv, with the ascent drawn "
+                         "faintly behind. Default ascent (unchanged behavior).")
     args = ap.parse_args()
 
     if args.science and not (args.start and args.end):
         raise SystemExit("--science requires --start and --end (YYYY-MM-DD).")
+    if args.direction == "descent" and not args.science:
+        raise SystemExit("--direction descent requires --science --start --end.")
 
     annot = MLDAnnotator(args.site, args.block_days, args.who, start_year=args.year,
-                         science=args.science, sci_start=args.start, sci_end=args.end)
+                         science=args.science, sci_start=args.start, sci_end=args.end,
+                         direction=args.direction)
     mode = f"SCIENCE [{args.start}..{args.end}]" if args.science else f"block_days={args.block_days}"
+    if args.direction == "descent":
+        mode += " DESCENT"
     print(f"MLD annotator — site={args.site}, who={args.who}, {mode}, "
           f"candidates={len(annot.candidates)}, labels_file={annot.labels_path}")
     annot.run()

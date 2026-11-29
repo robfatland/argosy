@@ -36,11 +36,11 @@ V = {
     "sp_area_km2": (3.14159 * 0.005 ** 2, "src"),   # disc 10 m across: pi * (5 m)^2 = 78.5 m^2
     "sp_depth_m": (200.0, "src"),
     # GO-BGC Argo
-    "ar_samples_per_m": (0.5, "guess"),       # ~2 m vertical spacing over a 2000 m profile
+    "ar_samples_per_m": (0.5, "src"),         # measured, top 200 m, 5 nearby BGC floats: median 0.53/m (range 0.49-1.04)
     "ar_profiles_per_day": (0.1, "src"),      # one profile every 10 days
     "ar_sensors": (6, "src"),                 # CTD + O2, NO3, pH, chlorophyll, backscatter (floats near our sites)
-    "ar_years": (5.0, "guess"),               # nominal lifetime of a BGC float
-    "ar_area_one_km2": (3.0e5, "guess"),      # footprint of one float over its life (~500 km x 600 km)
+    "ar_years": (5.0, "src"),                 # Riser et al. 2018 JGR Oceans doi:10.1002/2017JC013419: Argo/SOCCOM lifetimes > 5 yr
+    "ar_area_one_km2": (1.5e5, "src"),        # convex hull of float 5906296's surfacings, Nov 2020 - Mar 2023 (Ifremer ERDDAP)
     "ar_area_all_km2": (3.6e8, "src"),        # global ocean surface area (the array aims to be global)
     "ar_depth_m": (2000.0, "src"),
     "ar_n_floats": (500, "src"),              # funded GO-BGC array size
@@ -167,7 +167,8 @@ def main():
             "counted twice); 11 years and continuing (dots); footprint = disc 10 m across; 0-200 m.\n"
             "Argo (orange circle): profile every 10 days to 2000 m; 6 sensors (CTD + oxygen, nitrate, pH, "
             "chlorophyll, backscatter); 500-float array (right panel: 1 float, and 500).\n"
-            "GUESSES: Argo 0.5 samples/m, 5-year life, and 3e5 km$^2$ for one float's lifetime footprint; "
+            "Argo sources: 0.5 samples/m measured in the top 200 m of 5 nearby BGC floats; 5-year life (Riser et al. 2018); "
+            "1.5e5 km$^2$ = area enclosed by float 5906296's track (Nov 2020 - Mar 2023); "
             "'all floats' area = global ocean, 3.6e8 km$^2$.")
     fig.text(0.02, 0.02, note, fontsize=7.5, va="bottom", ha="left", wrap=True)
     out = Path(args.out)

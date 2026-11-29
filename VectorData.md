@@ -20,20 +20,20 @@ Source: [RCA Current Meters page](https://interactiveoceans.washington.edu/instr
 
 ### Comparison with ADCP
 
-The RCA also has ADCPs (Teledyne RDI 5-beam 600 kHz VADCPs) mounted on the Platform
-Interface Assembly at 200m depth — the same platform where the shallow profiler rests.
-These are upward-looking and profile the *entire* water column simultaneously from a
-fixed position, producing a velocity profile with depth bins (typically 2–4m resolution).
+The RCA also has upward-looking ADCPs on the 200 m platform where the shallow profiler rests.
+They measure from a fixed position, continuously. (Corrected Nov 2026: an earlier version of this
+paragraph described only the retired 600 kHz VADCPA and claimed full-column coverage.) The
+instruments and their real reach are in "Current profiles at the shallow-profiler sites" below.
 
 Key differences:
 
 | | VELPT (on profiler) | ADCP (on platform) |
 |---|---|---|
 | Measurement type | Single point, co-located with profiler | Full water column profile from fixed position |
-| Spatial coverage | One depth at a time (as profiler moves) | Entire 200m column simultaneously |
+| Spatial coverage | One depth at a time (as profiler moves) | Many depths at once; reach depends on the ADCP (see below) |
 | Temporal resolution | Continuous during ascent (~45 min) | Continuous (24/7, not just during profiles) |
 | Motion contamination | Profiler motion adds noise | Stationary mount, cleaner signal |
-| Depth resolution | Determined by profiler speed + sample rate | Fixed bin size (2–4m) |
+| Depth resolution | Determined by profiler speed + sample rate | Fixed bin size set in the instrument configuration (not yet checked) |
 | Scientific value | Current at the exact location of other sensors | Background current field independent of profiler |
 
 ### Scientific merit of VELPT for this project
@@ -48,8 +48,99 @@ However, the measurement is contaminated by the profiler's own motion through th
 The profiler ascends at roughly 0.1 m/s, and the Aquadopp must separate ambient current
 from platform velocity. This makes the vertical (W) component particularly noisy.
 
-The ADCP on the platform provides a cleaner, more complete velocity picture but is a
-*separate data stream* not currently in scope for this project (it's not a profiler sensor).
+The ADCP on the platform provides a cleaner velocity picture but is a separate data stream
+(it's not a profiler sensor). As of Nov 2026 it is in scope: see the next section.
+
+## Current profiles at the shallow-profiler sites
+
+Question (Rob, Nov 2026): "what is the current doing at the SP?" It feeds the sensor-coincidence
+interpretive framework: when an anomaly appears in T, S or DO, was the water advected in?
+
+### Target product
+
+- A current profile at time T: speed and direction per depth bin.
+- Direction convention: degrees clockwise from true north, giving the direction the water flows
+  TOWARD (oceanographic convention; wind direction is the opposite, where it comes FROM).
+- Store east (u) and north (v) components; derive speed and direction from them. Never average
+  angles directly.
+- Starting resolution: **5 m bins, 1 hour**. Finest wanted: 1 m, 1 hour. (The ADCPTD's native
+  bin turned out to be 8 m, so for that instrument we start at 8 m; see the test results below.)
+- Check that OOI's earth-referenced velocities are corrected to TRUE north (magnetic declination
+  off Oregon is about 15 deg E). Not yet verified.
+
+### Instruments (inventory verified via M2M, 26 Nov 2026, Slope Base RS01SBPS)
+
+| Instrument | M2M path | Sites | Reach | Bins | Hourly? |
+|---|---|---|---|---|---|
+| ADCPTD, Teledyne RDI 150 kHz, platform, up-looking | `PC01A/05-ADCPTD102` | sb, ab (not oo) | ~17-177 m at sb (verified Oct 2024); top ~15 m lost to surface sidelobe echo | 8 m (verified at sb, Oct 2024) | yes |
+| VADCPB, Nortek Signature 500, 5-beam, platform (since mid-2024) | `PC01A/06-VADCPB101` | sb, oo, ab | ~60-70 m range: ~130-200 m only | ~1 m possible | yes (4 s sampling) |
+| VADCPA, RDI 600 kHz (retired 2024) | `PC01A/06-VADCPA101*` | sb, oo, ab | ~50 m: deep part only | 2-4 m | yes |
+| VELPT, Nortek Aquadopp point meter, on the science pod | `SF01A/4B-VELPTD102` | sb, oo, ab | 0-200 m, including the surface layer | any (moves with profiler) | no: 9 profiles/day (~2.7 h) |
+
+Consequences:
+- **sb and ab:** hourly 5 m profiles from ~20 to 190 m look realistic from ADCPTD. VADCPB can add
+  ~1 m bins from 130 to 200 m.
+- **oo:** no ADCPTD, so ~0-130 m has no platform coverage. Options: the Endurance surface mooring
+  CE04OSSM (it has a VELPT at 7 m on SBD11, `04-VELPTA000`; other current meters unchecked), or VELPT.
+- **Top ~20 m everywhere:** only VELPT. It is exactly co-located with the other profiler sensors
+  (best for coincidence) but is not hourly, and the profiler's own motion must be removed.
+- Bin size is fixed by the instrument configuration, not chosen at download. If the native ADCPTD
+  bin is 5 m or finer we can use or average it to 5 m; if coarser, 5 m is not available.
+
+### Test pull plan (Slope Base, October 2024)
+
+Window: **2024-10-01 to 2024-10-08** at sb. Chosen because `MLDObservations.md` "From Rob Science"
+has several entries there: the long DO inversion just below the MLD from GPI 18478 onward, the
+saline lens at 25 m (GPI 18494), and Rob's question "What was going on with the ADCP?" at GPI 18689
+/ 18525 (later October; extend the window if the test works).
+
+1. **Probe** (cheap, no download): list methods, streams and time coverage for ADCPTD102,
+   VADCPB101 and VELPTD102: `python ~/argosy/_m2m_currents_probe.py`.
+2. **Order** one week of the ADCPTD earth-velocity stream (the script prints the size estimate,
+   waits for the build, downloads): `python ~/argosy/_m2m_currents_probe.py --order
+   PC01A/05-ADCPTD102/<method>/<stream> --key adcptd`. Files land in
+   `~/ooi/sb/ooinet/vector/2024_adcptd/`.
+3. **Inspect** the NetCDF: bin size and bin-1 distance, ensemble interval, whether velocities are
+   earth-referenced and declination-corrected, QC fields (correlation, echo intensity, percent
+   good), and fill values.
+4. **Build a first chart**: hourly, 5 m bins, u/v (or speed/direction) as depth-time curtains for
+   1-8 Oct 2024, beside the CTD curtain for the same week. Output to `~/ooi/sb/visualizations/`.
+5. **Decide** whether to repeat for VADCPB and VELPT, extend to all of October, and add ab.
+
+Results of each step go here.
+
+### Test pull results (26 Nov 2026)
+
+- **Streams (probe):** ADCPTD102 has only `streamed/adcp_velocity_beam` for velocities (2014-10 to
+  now, ~468 M records). VADCPB101: `streamed/vadcp_b_velocity_beam` (+ `_beam5`) from 2024-08-12.
+  VELPTD102: `streamed/velpt_velocity_data`, which ends 2026-08-16 (instrument may be offline).
+- **One day ordered:** ADCPTD, 2024-10-01 UTC. OOI size estimate 114 MB; delivered file 303 MB
+  (`~/ooi/sb/ooinet/vector/2024_adcptd/deployment0011_...adcp_velocity_beam_20241001...nc`), plus a
+  co-delivered platform CTD file. One week would be ~2 GB.
+- **Despite the stream name, the file includes earth-referenced velocities:**
+  `eastward_seawater_velocity`, `northward_seawater_velocity`, `upward_seawater_velocity`,
+  `error_seawater_velocity` (m/s), alongside raw beam velocities, correlation, echo intensity and
+  percent good per beam. Whether OOI corrected the rotation for magnetic declination is still
+  unconfirmed (no declination variable in the file).
+- **Bins: 28 cells of 8 m, bin 1 at 12.3 m above the transducer.** So 5 m bins are NOT native; we
+  work at 8 m (regridding to 5 m would add no resolution).
+- **Transducer depth ~189 m** (platform CTD, 189.0-190.7 m over the day, tides). The ADCP's own
+  pressure reads 182-197 m (noisy), and OOI's `bin_depths` uses it: recompute bin depths from the
+  CTD depth instead.
+- **Reach:** bin centres 177 m up to ~17 m are usable. With a 20 deg beam angle the surface
+  sidelobe limit is ~15 m; bins above that (and the ones nominally above the sea surface) are
+  junk, which the data confirm (velocities jump to 0.3-0.6 m/s at bin 25).
+- **Sampling:** single pings every 0.76 s (113,991 per day), so an hourly mean averages ~4,700
+  pings per bin. Hourly is easy; finer (e.g. 10 min) is possible.
+- **Platform is steady:** pitch -0.5 to 0.8 deg, roll -2.6 to 3.0 deg, heading 339-345 deg.
+- **QC fields:** correlation ~127 counts (good) through mid-column, falling near the surface;
+  percent good is 100 everywhere (uninformative); OOI QARTOD flags exist only for the upward
+  component. ~4% of velocity values are NaN.
+- **Typical speeds (median single-ping magnitude):** east ~6 cm/s, north ~4 cm/s at depth, rising
+  to ~11-13 cm/s east in the upper ~60 m.
+- **First chart:** `_adcptd_day_chart.py` (temporary) writes hourly 8 m means to
+  `~/ooi/sb/analysis/currents/adcptd_hourly_20241001.nc` and a 4-panel curtain (east, north,
+  speed, direction) to `~/ooi/sb/visualizations/adcptd_hourly_20241001.png`.
 
 
 ### Decision status

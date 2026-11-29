@@ -96,6 +96,19 @@ sits downstream of pp06. For now, indices 4 & 9 descent shards contain the raw p
 through the same filters — so those two profiles may look "lumpy" (clustered depths, longer dwell)
 compared with the smooth-descent profiles. That is expected, not an artifact.
 
+## Descent MLD labeling (decision changed, 26 Nov 2026)
+
+Rob decided descent MLDs ARE hand-labeled, for T, S and DO (density is derived, so not picked),
+starting with the Slope Base internal-wave window 1-10 Jan 2024 (GPI 16992-17081, descent pulled
+via M2M, sharded with `shard.py --direction descent`, then the pp chain with
+`ARGOSY_DIRECTION=descent`). MLD.py has `--direction descent` (science mode only): it reads
+`postproc/pp06_descent/`, draws the same-GPI ascent as a faint gray trace for context, flags the
+paused descents (daily index 4 and 9) in the title, and writes
+`metadata/annotations/mld_labels_<site>_science_descent_<who>.csv`. Ascent labels are untouched.
+Paused (index 4/9) descents are labeled but should be used with caution in any time series.
+Purpose: the ascent-vs-descent MLD difference over the ~20-30 min between them estimates heave
+(see `EpipelagicStructure.md`).
+
 ## MLD.py "Descent" button
 
 With descent pre-sharded, the button is a cheap **S3 GET of a small per-profile shard** — no

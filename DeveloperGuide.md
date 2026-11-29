@@ -73,7 +73,7 @@ the analysis of that data (Phase 2).
   internal waves, Columbia plume (the plume study), and cross-comparison with satellite (CRW SST
   and SMAP SSS via NOAA CoastWatch ERDDAP; ocean color planned). Tasks 4–5. Docs: `Analysis.md`,
   `SpectralGraphAnalysis.md`, `InternalWaves.md`, `plume/ColumbiaPlumePlan.md`, `tides/TidalAnalysis.md`,
-  `CoincidencePlans.md`.
+  `EpipelagicStructure.md`.
 
 Argosy starts with the Oregon Slope Base (`sb`) shallow profiler; a near-term goal is bringing
 Oregon Offshore (`oo`) and Axial Base (`ab`) to the same stage.

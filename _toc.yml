@@ -2,7 +2,7 @@
 # Learn more at https://jupyterbook.org/customize/toc.html
 #
 # Ordering authority for the published Jupyter Book. Structured by project phase.
-# Working/planning docs (DevelopmentLog, SessionState, VisQC, Testing, CoincidencePlans,
+# Working/planning docs (DevelopmentLog, SessionState, VisQC, Testing, EpipelagicStructure,
 # Publishing) are intentionally EXCLUDED — they live in the repo
 # but are not part of the reader-facing book. Standalone artifacts (README, slides, the
 # AGU poster) are also intentionally out.

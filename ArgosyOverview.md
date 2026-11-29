@@ -116,7 +116,7 @@ and Working docs (repo-only, not in the published book).
 - `MLDObservations.md` — MLD annotation suite: human experience notes from hand-marking mixed-layer depth
 - `som/SOM.md` — Subsurface oxygen maximum (DO inversion below the MLD): interpretive framework, discriminating tests, open topics
 - `Testing.md` — Test definitions (SGA synthetic validation, IW incompressibility)
-- `CoincidencePlans.md` — Anomaly detection: auto/hetero coincidence plans
+- `EpipelagicStructure.md` — Coincident anomalies: interpretive framework (intrusion, local source, heave, artifact), tests, currents and horizontal scale
 - `OOIUsability.md` — Usability notes on OOI data-access tools (OOINET etc.); DSC feedback
 - **prototype-userguide** (separate repo, `~/prototype-userguide`, https://github.com/robfatland/prototype-userguide) — self-funded, unofficial demonstrator of PathCuration "Version 2": an AI-readable user-guide corpus (`llms.txt`) on GitHub Pages + a Bedrock client. Design in its `UserGuide.md`.
 - `poster/AGUPoster.html` — AGU poster (standalone artifact)
@@ -239,7 +239,7 @@ pandoc \
   SpectralGraphAnalysis.md \
   tides/TidalAnalysis.md \
   InternalWaves.md \
-  CoincidencePlans.md \
+  EpipelagicStructure.md \
   VectorData.md \
   Analysis.md \
   Umbrella.md \

@@ -200,3 +200,9 @@ The decade-long record enables seasonal and interannual variability analysis.
 - `gsw` (TEOS-10 Gibbs SeaWater library) for potential density
 - `scipy.signal.savgol_filter` for smoothing
 - `scipy.signal.find_peaks` for cline detection
+
+## Descent-data results (Nov 2026)
+
+Ascent vs descent MLD at Slope Base, 1-10 Jan 2024 (descent pulled via M2M): a measured +2.6 m
+descent-deeper sampling bias, no internal-wave detection yet, and the plan to switch to
+isopycnal-depth tracking. See `EpipelagicStructure.md` section "Hunting internal waves".
