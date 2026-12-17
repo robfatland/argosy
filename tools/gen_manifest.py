@@ -29,8 +29,8 @@ SKIP = {".git", "_build", "__pycache__", ".ipynb_checkpoints", ".kiro", "cdk.out
 ORDER = [
     ("A. Get the data (Phase 1)", ["pipeline", "cloud", "visqc"]),
     ("B. Look at the data", ["vis", "chapters", "images"]),
-    ("C. Interpret the data (Phase 2)", ["mld", "mld_candidates", "shared_labels", "som", "iw", "sga"]),
-    ("D. Compare with the outside world", ["seastate", "argo", "plume"]),
+    ("C. Interpret the data (Phase 2)", ["mld", "mld_candidates", "shared_labels", "som", "iw", "biooptics", "sga"]),
+    ("D. Compare with the outside world", ["seastate", "argo", "plume", "xeno"]),
     ("E. Share and communicate", ["poster", "reference"]),
     ("F. Support and archive", ["tools", "LegacyCode"]),
 ]

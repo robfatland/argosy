@@ -446,6 +446,40 @@ Ordered by priority (most important first).
 
 ## Pending To Do
 
+- **Longer ADCP record for the near-inertial analysis** (Dec 2026). `_velocity_spectra.py` uses
+  10 days (1-10 Jan 2024, hourly), so frequency resolution is 0.1 cycles/day: enough to separate
+  f (1.41) from K1 (1.0) but not to resolve the "just above f" shift (~1.5-1.6 cycles/day). Rerun on
+  a longer Slope Base ADCP window (e.g. 30-60 days). Hourly blocks are adequate; record length is the
+  limit. See `EpipelagicStructure.md` (velocity spectra section).
+- **Identify the small loops in the PVD current animation** (Dec 2026). Deeper paths in the Slope
+  Base 1-2 Jan 2024 PVD (poster "Currents in 3-D") show small loops, likely near-inertial motion
+  appearing where the mean drift is weaker than the 4-8 cm/s oscillation (expected loop diameter
+  ~1 km = 2U/f). Confirm by timing loops (inertial ~17 h, ~3 loops in 48 h; M2 12.4 h, ~4 loops)
+  and checking rotation sense (inertial = clockwise seen from above).
+- **Verify local internal-tide generation at Slope Base** (Dec 2026; see `iw/CurrentDecomposition.md`
+  layer 3). Claim to test: the M2 surface-tide current crossing the continental slope just east of
+  Slope Base generates the M2 internal tide that heaves the upper 200 m. Facts so far (ETOPO1): Slope
+  Base sits on flat ~2900 m seafloor; the slope rises ~1900 m over ~12 km just to the east (from
+  ~125.35 W to ~125.20 W, gradient ~0.16), isobaths run N-S. Rough estimate: M2 ray slope
+  sqrt((w^2 - f^2)/(N^2 - w^2)) ~0.06 for a deep N ~1.5e-3 rad/s (deep N not measured), so the slope
+  is likely supercritical. To do: (1) cross-slope M2 barotropic current from a tide model (TPXO/FES);
+  (2) deep N from a CTD cast or the deep profiler RS01SBPD; (3) ray paths from candidate generation
+  sites up to 0-200 m at Slope Base; (4) compare predicted phase/amplitude with the ADCP M2 phase shift
+  (~120 deg over 19-179 m) and the heave block fits. Remote (non-local) internal tides are the
+  alternative to rule in or out (Nash et al. 2007, Oregon slope mixing hotspots).
+- **Mean-current ("DC") profile reference dataset from the platform ADCP** (Dec 2026). The
+  low-frequency drift vs depth is not linear: for 1-10 Jan 2024 at Slope Base it is ~20 cm/s (NNE)
+  and nearly uniform from 18 to ~65 m, then falls to ~10 cm/s at 178 m (1-2 Jan: ~29 cm/s down to
+  ~75 m, ~12.5 cm/s below 145 m). Build a reference set of the mean-current profile (speed,
+  direction, shape) by site, season and deployment over the full ADCP record (ADCPTD at sb/ab since
+  2014; VADCPB at all three since 2024). Average over whole inertial and tidal cycles (>= several
+  days) so near-inertial and M2 motion does not leak into the mean. Linear-with-depth is the null
+  hypothesis to test.
+- **(Low urgency) Compare Gold Copy THREDDS vs M2M API for one window** (Dec 2026). Pull the same
+  stream and time window both ways (e.g. Slope Base CTD or OPTAA, one day) and diff: sample count
+  and rate, variable list, L1/L2 values, QC flags, annotations. Tests the unverified assumption that
+  Gold Copy is a stored processing snapshot while M2M recomputes with current calibrations. M2M
+  calls need Rob to run the script (credentials gate); Gold Copy is public via OPeNDAP.
 - **Link `MLD.py` and `MLDTimeSeries.py`** (Nov 2026; NOT started, do not start without Rob).
   Give `MLD.py` an API that `MLDTimeSeries.py` can trigger via a marker click: the time-series
   viewer sends a sensor type, a site and a GPI to `MLD.py`, and `MLD.py` jumps to that profile.

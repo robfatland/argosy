@@ -33,9 +33,8 @@ SENSORS = ['salinity', 'temperature', 'dissolvedoxygen', 'cdom']
 # Number of shallowest points to use
 N_POINTS = 10
 
-# Site: For now this script processes Slope Base (RS01SBPS).
-# Change SITE_NAME and year folders as needed for Oregon Offshore.
-SITE_NAME = "slopebase"
+# Site: set ARGOSY_SITE=sb|oo|ab (default sb), e.g.  ARGOSY_SITE=ab python ~/argosy/plume/surface_extract.py
+SITE_NAME = {"sb": "slopebase", "oo": "oregonoffshore", "ab": "axialbase"}[SITE]
 
 # Year range
 START_YEAR = 2015

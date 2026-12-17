@@ -1,35 +1,60 @@
 # Epipelagic structure
 
+
 *Written November 2026.*
 
-
-Rewrite this in terms of anomalies (identified as real by coincidence) and signal features (MLD, isopycnals).
 
 
 ## Introduction
 
 
-The purpose of this writeup is to motivate and develop a framework for interpreting high resolution shallow profiler data: With the idea of characterizing structure in the epipelagic zone (the upper 200 meters of the ocean water column). We begin with motivation from coincident signals and anomalies and elaborate four explanatory mechanisms. 
+The writeup motivates and develops an interpretation framework for the epipelagic zone (the upper 200 meters of the ocean water column). The primary observational data is from shallow profilers described below. Initial motivation is from profile structure (sensor signal features) and from coincident profile anomalies. Current estimates are provided by an upward-looking ADCP installed on the shallow profiler support platform fixed at 200 meters. 
 
 
-Explanatory mechanisms are tested and compared by focus on specific data subsets. For example we focus on the Slope Base shallow profiler temperature, salinity and dissolved oxygen signals from the first ten days of January 2024 to look at mixed layer depth (MLD) in relation to potential internal waves.
+The narrative develops four explanatory mechanisms that are tested and compared using specific data subsets. For example we focus on the Slope Base shallow profiler temperature, salinity and dissolved oxygen signals from the first ten days of January 2024 to look at mixed layer depth (MLD) in relation to potential internal waves.
 
 
-## Motivation from Coincidence
+## Motivation from profile structure
 
 
-Shallow profilers collect water column data by means of eleven scalar and four vector sensors. We often see transient or anomalous behavior in sensor profiles with time, departures from a canonical profile. (Here *profile* is represented as a chart of sensor values with depth.) Are such transients real phenomena or merely sensor aberrations? Certainly a persistent anomaly suggests the former. A signal feature at depth *d* in profile $P_i$ for sensor *s* that persists in profiles $P_{i+1}, \; P_{i+2}, \; \dots$ is most likely structural. Then how to interpret a given transient signal? Does the profile return to previous form after some time? Is an anomaly detected by other sensors? Can it be detected or validated by other sensing platforms or by models? More generally, what can we infer from anomalies about the structure of the upper water column?
+To write, starting with the following two fragments...
 
 
-A paragraph goes here expanding anomalies to canonical features, namely the MLD and isopycnals.
+profiles introduced, with MLD, isopycnals.
 
 
-### Introductory pass at terminology and concepts
+Shallow profilers collect water column data by means of eleven scalar and four vector sensors. The operational parameters follow:
 
 
-- Anomaly or feature: A notable signal departure relative to the reference profile
-- Coincidence: Anomaly signals that coincide, for example between temperature and salinity or between one profile and the next
-- auto-coincidence: persistence of an anomalous, transient feature: One sensor, multiple profiles
+| Parameter | Value (90 profiles, GPI 16992-17081) |
+|---|---|
+| Profile spacing | 9 per day; 130-230 min apart, 159 min on average |
+| Ascent | ~188 m to ~6 m, 49-68 min (62 average), ~4.5 cm/s; CTD at 1 Hz = 22 samples/m |
+| Descent, normal | ~26-34 min, ~9 cm/s on average; accelerates with depth (~3-5 cm/s near 30 m, ~9-10 cm/s at 130-160 m) |
+| Descent, paused | daily index 4 (local midnight) and 9 (local ~13:40): 4-16 stops of ~50 s each, up to 95 min in all; the stops let the pH and pCO2 sensors equilibrate |
+| Sensor position | scalar sensors at the top of the pod: they lead on ascent and trail on descent |
+| Ascent-to-descent gap | at the MLD (~56 m): 22 min median (normal), 33 min (paused); larger at greater depth |
+
+
+GPI is a global profile index provided by the RCA group. One series of GPI values is associated with each shallow profiler installation. Ascent and descent profiles are cut from the continuous time series data record using provided start/peak/end timestamps. Analysis uses the PostProcessor-6 (pp06) dataset, the cleaned per-profile files.
+
+
+
+## Motivation from coincident anomalies
+
+
+We often see transient or anomalous behavior in sensor profiles with time, departures from a canonical profile. (Here *profile* is represented as a chart of sensor values with depth.) Are such transients real phenomena or merely sensor aberrations? Certainly a persistent anomaly suggests the former. A signal feature at depth *d* in profile $P_i$ for sensor *s* that persists in profiles $P_{i+1}, \; P_{i+2}, \; \dots$ is most likely structural. Then how to interpret a given transient signal? Does the profile return to previous form after some time? Is an anomaly detected by other sensors? Can it be detected or validated by other sensing platforms or by models? More generally, what can we infer from anomalies about the structure of the upper water column?
+
+
+
+
+### Terminology and concepts
+
+
+- Reference profile: needed
+- Anomaly or feature: A signal departure relative to the reference profile
+- Coincidence: Anomalies that coincide, for example between temperature and salinity or between one profile and the next
+- auto-coincidence: persistence of an anomalous, transient feature: One sensor, multiple consecutive profiles
 - hetero-coincidence: as above but across two or more sensors
 - xeno-coincidence: sensor anomalies that are validated by other sensing platforms
 - shallow profiler data management
@@ -42,7 +67,7 @@ A paragraph goes here expanding anomalies to canonical features, namely the MLD 
 - Tidal influence and other sources of vertical displacement
     - Open task: Invoke the tidal signal resource from OSU (?)
 - Eulerian framework interpretation by means of current data
-    - The shallow profiler velocity sensor and two platform-mounted ADCPs yield time series estimates of current 
+    - The shallow profiler velocity sensor and two platform-mounted ADCPs yield time series estimates of current with depth 
 - Profiling: The shallow profiler passes first up through the epipelagic from ~200 meters depth to near the surface (ideally close to 5 meters depth): 9 times per day. There are three shallow profilers and each has operated as of 2026 for about 11 years.
 - Reference: An idealized or climatological profile, varying smoothly with season
 - Temperature reference description, surface to 200 meters
@@ -62,7 +87,7 @@ A paragraph goes here expanding anomalies to canonical features, namely the MLD 
     - instrument artifacts: Non-physical signals
 
 
-### Four interpretations of coincidence
+### Four interpretive models
 
 
 1. **Water-mass (intrusion) interpretation.** (composition model) The epipelagic is assembled from water masses with
@@ -75,7 +100,7 @@ A paragraph goes here expanding anomalies to canonical features, namely the MLD 
    standard example is biological: a subsurface oxygen maximum produced by photosynthesis below
    the mixed layer, often near the deep chlorophyll maximum (Shulenberger & Reid 1981), and thin
    phytoplankton layers that persist for hours to days (Durham & Stocker 2012). See `som/SOM.md`.
-3. **Vertical displacement (heave).** Internal waves and internal tides move the whole reference
+3. **Vertical displacement.** (heave model) Internal waves and internal tides move the whole reference
    profile up and down; at a fixed depth this produces coincident anomalies in T, S and DO with no
    new water present. Internal tides are strong on the Oregon slope (Nash et al. 2007). This is
    the main competitor to interpretation 1 and must be removed before any water-mass claim.
@@ -84,8 +109,8 @@ A paragraph goes here expanding anomalies to canonical features, namely the MLD 
    shifts features between ascent and descent (Bittig et al. 2014, for optodes).
 
 
-The interpretations are not exclusive; one anomaly can combine several. The working bias of this
-project is toward interpretation 1, so the tests below are designed to try to refute it.
+The interpretations are not exclusive. The working bias of this
+project is toward interpretation 1, so some of the following tests are intended to refute it (but may fail to do so).
 
 
 The observed structures that interpretation 1 must account for: a mixed layer whose depth varies
@@ -116,9 +141,11 @@ in `MLDObservations.md` ("From Rob Science").
   both with a delay consistent with the measured current would be strong evidence. Limitation:
   Oregon Offshore has no ADCP coverage above ~130 m.
 
+
 ### Currents: advection, dispersion and horizontal scale
 
-Integrating the hourly current at one depth bin over time gives a progressive vector diagram
+
+Integrating the hourly current (from ADCPs) at one depth bin over time gives a progressive vector diagram
 (PVD), a standard way to display fixed-point current records as a pseudo-trajectory (Thomson &
 Emery 2024). It assumes the current measured at the site holds over the region the water travels,
 and is Eulerian, not a true Lagrangian (water-following) path.
@@ -157,28 +184,13 @@ limits timing; heave must be ruled out first.
    boundaries.
 
 
-## Hunting internal waves: Slope Base, 1-10 January 2024
+## Internal wave narrative: Slope Base, 1-10 January 2024
 
-**Why this window.** Rob's ascent MLD labels around GPI 17015 (3 Jan 2024) jump 20-30 m between
-consecutive profiles 2-3 h apart, with T, S and DO moving together: the signature heave would
-leave (interpretation 3). The hunt asks whether internal waves can be seen directly in profiler
-data, and what that takes. It also tests whether descent data, so far unused, can serve as a
-second sample per profile.
+**This time window:** Ascent MLD labels around 3 Jan 2024 (GPI 17015) jump as far as 20-30 m between consecutive profiles 2-3 h apart. T, S and DO move together, suggesting a heave signature. Can internal waves or tides be inferred from this profiler
+data? Also: Can profile descent data serve as a
+second sample per profile?
 
-### Operational parameters
 
-| Parameter | Value (90 profiles, GPI 16992-17081) |
-|---|---|
-| Profile spacing | 9 per day; 130-230 min apart, 159 min on average |
-| Ascent | ~188 m to ~6 m, 49-68 min (62 average), ~4.5 cm/s; CTD at 1 Hz = 22 samples/m |
-| Descent, normal | ~26-34 min, ~9 cm/s on average; accelerates with depth (~3-5 cm/s near 30 m, ~9-10 cm/s at 130-160 m) |
-| Descent, paused | daily index 4 (local midnight) and 9 (local ~13:40): 4-16 stops of ~50 s each, up to 95 min in all; the stops let the pH and pCO2 sensors equilibrate |
-| Sensor position | scalar sensors at the top of the pod: they lead on ascent and trail on descent |
-| Ascent-to-descent gap | at the MLD (~56 m): 22 min median (normal), 33 min (paused); larger at greater depth |
-
-GPI is the global profile index, a running profile number. Ascent and descent are cut from each
-profile by the OOI profile index (ascent = start to peak, descent = peak to end). Analysis uses
-pp06, the cleaned per-profile files.
 
 ### Step 1: ascent vs descent mixed-layer depth
 
@@ -458,6 +470,8 @@ inertial frequency f and M2 in five 2-day blocks.
   optimistic.
 
 ### Currents: rotary spectra and tidal / inertial fits
+
+*A layer-by-layer explanation of these motions (drift, surface tide, internal tide, near-inertial) is in `iw/CurrentDecomposition.md`.*
 
 An **inertial wave** is a horizontal current that, once set moving (usually by wind), keeps turning
 under Earth's rotation: clockwise in the northern hemisphere, one circle per inertial period

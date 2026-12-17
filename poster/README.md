@@ -69,6 +69,7 @@ browser; they are not verified here.*
 
 - **CCI order deadlines:** standard **17:00 PST Fri 4 Dec 2026**; rush **12:00 PST (noon) Tue 8 Dec 2026**.
 - **Pick-up:** Poster Pick-Up Booth, **Moscone South Lobby**.
+- **PLAN OF RECORD: RUSH order.** Submit the PDF to CCI by Monday 7 Dec 2026, midnight PST (rush cut-off is noon PST Tue 8 Dec); pick up Wednesday 9 Dec morning before the 08:30 session. Rush carries an extra fee; confirm in CCI's terms that rush posters are ready for Wednesday-morning pickup.
 - **CCI on-site poster printing service** (AGU presenter resources):
   https://www.agu.org/annual-meeting/present?tab=presenter-resources  (poster-requirements tab)
 

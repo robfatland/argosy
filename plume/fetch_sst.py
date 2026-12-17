@@ -4,7 +4,8 @@
 # Fetches NOAA Coral Reef Watch daily SST in yearly chunks.
 # Merges with any existing data in the output CSV (fills gaps, doesn't overwrite).
 #
-# Output: ~/ooi/<site>/metadata/external/satellite_sst_slopebase.csv
+# Output: ~/ooi/<site>/metadata/external/satellite_sst_<sitename>.csv
+# Site: set ARGOSY_SITE=sb|oo|ab (default sb), e.g.  ARGOSY_SITE=oo python ~/argosy/plume/fetch_sst.py
 #
 # Dataset: NOAA CRW Daily Global 5km SST (noaacrwsstDaily)
 # Variable: analysed_sst
@@ -26,11 +27,12 @@ SITE = op.DEFAULT_SITE
 
 OUTPUT_DIR = op.metadata_dir(SITE, "external")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-OUTPUT_PATH = OUTPUT_DIR / "satellite_sst_slopebase.csv"
-
-SITE_LAT = 44.53
-SITE_LON = -125.39
-SITE_NAME = "slopebase"
+# site -> (name used in filenames, nominal lat, lon). Coordinates: Umbrella.md / plume plan.
+_SITES = {"sb": ("slopebase", 44.53, -125.39),
+          "oo": ("oregonoffshore", 44.37415, -124.95648),
+          "ab": ("axialbase", 45.83049, -129.75326)}
+SITE_NAME, SITE_LAT, SITE_LON = _SITES[SITE]
+OUTPUT_PATH = OUTPUT_DIR / f"satellite_sst_{SITE_NAME}.csv"
 
 START_YEAR = 2015
 END_YEAR = 2026

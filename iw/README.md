@@ -16,6 +16,7 @@ visual-QC tools that grew up alongside it.
 - `internal_wave.py` -- animation of an internal wave (particle orbits in two layers).
 - `internal_wave_physics.py` -- stream-function physics shared by the animation and the test.
 - `TestInternalWaveIncompressibility.py` -- checks the displacement field conserves area (passes, under 3%).
+- `CurrentDecomposition.md` -- teaching build-up of Slope Base currents, layer by layer (still water, drift, surface tide; internal tide and near-inertial to follow), with the f / N / tidal frequency reference.
 
 ## Related
 

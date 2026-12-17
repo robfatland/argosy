@@ -42,14 +42,15 @@ html, body { margin: 0; padding: 0; }
   color: var(--ink);
   font-family: "Helvetica Neue", Arial, sans-serif;
   display: grid;
-  grid-template-rows: auto 1fr;    /* title band, then body */
+  grid-template-rows: auto minmax(0, 1fr) auto;    /* title band, body, footer */
+  overflow: hidden;
   row-gap: var(--gap);
 }
 
-/* ---- Title band: title/authors/abstract upper-left + logo/QR upper-right ---- */
+/* ---- Title band: title/authors/abstract left; site map + QR; science-pod photo far right ---- */
 .titleband {
   display: grid;
-  grid-template-columns: 1fr 7in;  /* left text block, right meta block */
+  grid-template-columns: 1fr 5in auto;  /* text block, QR block, science-pod photo (far right) */
   column-gap: var(--gap);
   border-bottom: 0.06in solid var(--accent);
   padding-bottom: 0.4in;
@@ -59,47 +60,85 @@ html, body { margin: 0; padding: 0; }
 .title-sub  { font-size: 0.55in; line-height: 1.05; font-weight: 600; }
 .authors  { font-size: 0.5in; font-weight: 600; margin: 0 0 0.1in; }
 .affil    { font-size: 0.32in; color: var(--muted); margin: 0 0 0.25in; }
-.abstract { font-size: 0.34in; line-height: 1.3; max-width: 32in; }
+.abstract { font-size: 0.34in; line-height: 1.3; max-width: 28.3in; }   /* clears the enlarged site map */
 .abstract b { color: var(--accent); }
+.abstract .abs-rest { font-size: 0.28in; }   /* sentence 1 stays at full size as the lead */
 
 .meta { display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; }
-.qr {
-  width: 4.5in; height: 4.5in;
-  border: 0.03in dashed var(--muted);
-  display: flex; align-items: center; justify-content: center;
-  text-align: center; color: var(--muted); font-size: 0.28in;
-}
+.sitemap { width: 6.5in; max-width: none; height: auto; margin-bottom: 0.2in; }   /* wider than its 5in column: overflows left, right edge fixed */
+.qr { width: 3.6in; height: 3.6in; }
 .qr-caption { font-size: 0.26in; color: var(--muted); margin-top: 0.12in; text-align: right; }
+.pod { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.pod img { height: 6.6in; width: auto; border-radius: 0.1in; }
+.pod figcaption { font-size: 0.24in; color: var(--muted); margin-top: 0.08in; text-align: center; max-width: 4.8in; }
 
-/* ---- Body: 2 x 2 theme grid ---- */
+/* ---- Body: left sidebar (data, currents, user guide) beside a 2 x 2 panel grid (3 results + framework) ---- */
 .grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1fr 1fr;
+  grid-template-columns: 9in minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 0;
   gap: var(--gap);
 }
+.sidebar {
+  grid-column: 1; grid-row: 1 / span 2;
+  display: flex; flex-direction: column; gap: var(--gap);
+  min-height: 0;
+  overflow: hidden;
+}
+.textbox {
+  background: #ffffff;
+  border: 0.05in solid var(--accent);
+  border-radius: 0.1in;
+  padding: 0.4in 0.45in;
+}
+.textbox h2 { font-size: 0.55in; color: var(--accent); margin: 0 0 0.2in; }
+.textbox p  { font-size: 0.42in; line-height: 1.25; margin: 0 0 0.15in; }
+.textbox ul { font-size: 0.42in; line-height: 1.25; margin: 0 0 0.15in; padding-left: 0.5in; }
+.textbox li { margin: 0; }
+.textbox ul.sensors { columns: 2; column-gap: 0.3in; font-size: 0.38in; padding-left: 0.45in; margin-bottom: 0.08in; }
+.textbox ul.sensors li { break-inside: avoid; }
+.manifest .gloss { margin: 0; }
+.textbox .lead { font-weight: 700; color: var(--accent); }
+.textbox .gloss { color: var(--muted); font-size: 0.34in; }
+.userguide { flex: none; min-height: 0; display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pvdbox { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-top: 0.3in; padding-bottom: 0.3in; }
+.pvdbox h2 { margin-bottom: 0.1in; }
+.pvdbox figure { flex: 1; min-height: 0; margin: 0 0 0.1in; display: flex; justify-content: center; }
+.pvdbox figure img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.pvdbox .gloss { margin: 0; line-height: 1.2; }
+.userguide .qrimg { width: 3.3in; height: 3.3in; margin: 0.1in 0; }
 .panel {
   background: var(--accent-soft);
   border-top: 0.08in solid var(--accent);
   border-radius: 0.1in;
   padding: 0.45in;
   display: grid;
-  grid-template-rows: auto 1fr auto;  /* heading, figure, caption */
+  grid-template-rows: auto minmax(0, 1fr) auto;  /* heading, figure, caption */
+  min-height: 0;
   row-gap: 0.25in;
   overflow: hidden;
 }
 .panel h2 { font-size: 0.6in; color: var(--accent); margin: 0; }
 .panel .theme-num { font-size: 0.34in; color: var(--muted); font-weight: 700; }
 
-/* Figure placeholder — swap the .figph div for <img src="..."> when ready */
-.figph {
-  border: 0.03in dashed var(--muted);
-  background: repeating-linear-gradient(45deg,#fff,#fff 0.4in,#f2f5f8 0.4in,#f2f5f8 0.8in);
-  display: flex; align-items: center; justify-content: center;
-  color: var(--muted); font-size: 0.4in; text-align: center;
-}
-.panel figure { margin: 0; height: 100%; }
-.panel figure img { width: 100%; height: 100%; object-fit: contain; }
+.panel figure { margin: 0; min-height: 0; height: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.panel figure img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+/* Framework panel (replaces result panel 4): cycle diagram + simple bullets */
+.panel.fw { grid-template-rows: auto auto minmax(0, 1fr); }
+.fw-diagram { display: flex; justify-content: center; }
+.fw-diagram svg { width: 11.5in; height: auto; }
+.fw-list { font-size: 0.37in; line-height: 1.25; margin: 0; padding-left: 0.5in; }
+.fw-list li { margin: 0 0 0.08in; }
+.fw-list ul { font-size: 0.34in; margin: 0.03in 0 0; padding-left: 0.45in; }
+.fw-list ul li { margin: 0; }
+.fw-list .gloss { color: var(--muted); }
+/* 2 x 2 figure grid (panel 3) */
+.panel figure.quad { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 0.2in; align-items: stretch; justify-items: stretch; }
+.quad .cell { position: relative; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.quad .cell img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: contain; }
+.quad .tag { position: absolute; z-index: 1; top: 0.05in; left: 0.05in; font-size: 0.32in; font-weight: 700; color: var(--accent);
+             background: rgba(255,255,255,0.9); padding: 0.02in 0.1in; border-radius: 0.06in; }
 .caption { font-size: 0.3in; line-height: 1.25; color: var(--ink); }
 
 .footer {
@@ -120,73 +159,209 @@ html, body { margin: 0; padding: 0; }
     <div class="titletext">
       <h1 class="title">
         <span class="title-sub">Coincident Anomalies in</span>
-        <span class="title-main">Ten Years of Photic Zone Profiles</span>
+        <span class="title-main">Eleven Years of Photic Zone Profiles</span>
         <span class="title-sub">An Interpretive Framework for OOI Shallow Profiler Data</span>
       </h1>
       <p class="authors">Rob Fatland<sup>1</sup> &nbsp; Isabella Fatland<sup>2</sup></p>
-      <p class="affil"><sup>1</sup>University of Washington · OOI Regional Cabled Array &nbsp; <sup>2</sup>Cornell University &nbsp;|&nbsp; AGU26 · Session OS31D · Abstract 2097211</p>
+      <p class="affil"><sup>1</sup>University of Washington · OOI Regional Cabled Array &nbsp; <sup>2</sup>Cornell University &nbsp;|&nbsp; AGU26 · Session OS31D 1048 · Abstract 2097211</p>
       <p class="abstract">
         Three OOI Regional Cabled Array shallow profilers have produced continuous
-        9-per-day profiles of the upper 200 m since 2015 — a decade-long synoptic
-        characterization of the Northeast Pacific photic zone. We present visualization,
-        analysis, and an interpretive framework for these 15-parameter time series (CTD,
-        bio-optical, biogeochemical), with a reproducible data-cleaning workflow. The
-        framework centers on three forms of <b>anomaly coincidence</b>: <b>self</b>
-        (a single sensor, repeated across profiles), <b>inter-sensor</b> (across multiple
-        sensors), and <b>corroborated</b> (confirmed by external sources — deep profilers,
-        circulation models, remote sensing, Argo). Anomalies are defined against per-sensor
-        mean±std baseline envelopes over seasonal/annual/multi-year windows (published with
-        the tools). We show self- and inter-sensor coincident signals at/near the pycnocline
-        interpreted as internal waves and coherent water-mass emplacement persisting over
-        multiple tidal cycles. Published as an open-science GitHub repository with a
-        step-by-step acquisition→analysis workflow. E.g. buoyancy frequency
-        $N^2 = -\tfrac{g}{\rho_0}\,\dfrac{\partial \rho}{\partial z}$.
+        9-per-day profiles of the upper 200 m (<em>epipelagic zone</em>) since 2015 — 
+        a decade-long synoptic
+        characterization of the Northeast Pacific photic zone (1.7 million sensor-profiles). 
+        <span class="abs-rest">Here we present tip-of-the-iceberg visualization and analysis, together with
+        a model/data-centric interpretive framework and 
+        a RAG-based User Guide created to facilitate working with this multi-modal data. 
+        The shallow profiler features 16 time series sensors (CTD,
+        bio-optical, biogeochemical, current) of which eight are considered here. The
+        framework connects sensor data with hypothesis generation towards dynamic characterization 
+        of the upper water column in terms of four (possibly simultaneous) causal models.
+        The framework is a data ~ hypothesis cycle that 'emits' model interpretation artifacts 
+        (for example: phytoplankton distribution appearing to drive subsurface oxygen maxima).
+        Four sensor signal attributes are the primary drivers: <b>canonical profile variability</b>
+        (for example Mixed Layer Depth), <b>anomaly auto-coincidence</b> (single sensor, 
+        multiple profiles), 
+        <b>anomaly hetero-coincidence</b> (multiple shallow profiler sensors), and 
+        <b>anomaly xeno-coincidence</b> (shallow profiler and external sources — deep profilers,
+        circulation models, satellite, Argo). Canonical variability and anomalies are 
+        defined in the context of per-sensor climatologies. 
+        The four operational models are <b>intrusion</b> (water mass), <b>local source-sink</b>, 
+        <b>vertical displacement</b> (heave), and <b>instrument artifacts</b> (non-physical 
+        signals).
+        For example, at the "Slope Base" shallow profiler site, January 2024, auto-coincident isopycnal displacements,
+        hetero-coincident with platform ADCP currents, resolve a semidiurnal internal tide
+        (the dominant spectral peak) and intermittent near-inertial heave reaching ~9 m at 130 m. Most (70%) of the
+        current variance is near-inertial and rotates clockwise, as expected for internal waves
+        at frequencies between the inertial frequency $f$ and the buoyancy frequency $N$.</span>
       </p>
     </div>
     <div class="meta">
-      <div class="qr">QR CODE<br>(placeholder)<br><span style="font-size:0.22in">encode poster/Zenodo URL</span></div>
+      <img class="sitemap" src="figs/site_map.png" alt="Map of the RCA region off Oregon with the three shallow profiler sites">
+      <img class="qr" src="figs/qr.png" alt="QR code: https://doi.org/10.5281/zenodo.24951126">
       <div class="qr-caption">Scan for the online poster<br>&amp; the argosy repository</div>
     </div>
+    <figure class="pod">
+      <img src="figs/sciencepod_slopebase_portrait.jpg" alt="Slope Base shallow profiler science pod rising toward the surface">
+      <figcaption>Slope Base science pod rising to ~5 m. Credit: NSF-OOI/UW/CSSF; V15.</figcaption>
+    </figure>
   </header>
 
-  <!-- ===================== 2 x 2 THEME GRID ===================== -->
+  <!-- ===================== BODY: SIDEBAR + 2 x 2 PANEL GRID ===================== -->
   <main class="grid">
 
+    <!-- ===================== SIDEBAR: DATA, CURRENTS IN 3-D, USER GUIDE ===================== -->
+    <aside class="sidebar">
+      <div class="textbox manifest">
+        <h2>The data</h2>
+        <p class="lead">Ocean Observatories Initiative (OOI) Regional Cabled Array (RCA)</p>
+        <p>3 sites off the central Oregon coast<br>
+           Upper 200 m, 9 profiles per day (ascent + descent)<br>
+           11 years accumulated to date</p>
+        <ul class="sensors">
+          <li>Temperature</li>
+          <li>Salinity</li>
+          <li>Density</li>
+          <li>Dissolved oxygen</li>
+          <li>Chlorophyll-a fl.</li>
+          <li>FDOM/CDOM fl.</li>
+          <li>Backscatter</li>
+          <li>pH</li>
+          <li>pCO2</li>
+          <li>Nitrate</li>
+          <li>PAR</li>
+          <li>Irradiance (7 ch)</li>
+          <li>Opt.Absorb. (70 ch)</li>
+          <li>BeamAtten (70 ch)</li>
+          <li>Current (ADCP)</li>
+          <li>Velocity</li>
+        </ul>
+        <p class="gloss">fl. = fluorescence; ch = spectral channels</p>
+      </div>
+      <div class="textbox pvdbox">
+        <h2>Currents in 3-D</h2>
+        <figure><img src="figs/pvd_slopebase_jan012024_48hrs.png" alt="Progressive vector diagrams of ADCP currents by depth, Slope Base, 1–2 Jan 2024, with mixed-layer-depth discs"></figure>
+        <p class="gloss">Slope Base, 1–2 Jan 2024: ADCP current paths by depth (~50 km north in 48 h).
+          Orange discs: mixed layer depths.</p>
+      </div>
+      <div class="textbox userguide">
+        <h2>OOI User Guide (prototype)</h2>
+        <p>An AI assistant that answers questions about OOI shallow-profiler data from a curated corpus.</p>
+        <img class="qrimg" src="figs/qr_userguide.png" alt="QR code: OOI user guide">
+        <p class="gloss">robfatland.github.io/prototype-userguide</p>
+      </div>
+    </aside>
+
     <section class="panel">
-      <h2><span class="theme-num">1 · </span>Baseline envelopes &amp; the anomaly definition</h2>
-      <div class="figph">[ figure placeholder — per-sensor mean±std envelope over a time window ]</div>
-      <p class="caption">One-line caption stub. Anomalies defined vs. per-sensor mean±std
-        baselines over seasonal / annual / multi-year windows (published with the tools).</p>
+      <h2><span class="theme-num">1 · </span>Internal waves: heave and currents</h2>
+      <figure><img src="figs/p1_heave_blockfit.png" alt="Heave spectrum and block fits"></figure>
+      <!-- previous caption: Example chart. Slope Base, 1–10 Jan 2024: isopycnal heave shows a semidiurnal
+        internal tide (~3 m) and near-inertial waves at depth; ADCP currents agree (70% of variance near-inertial, clockwise). -->
+      <p class="caption">Slope Base, 1–10 Jan 2024. Each ascent gives the depths of surfaces of constant density
+        (isopycnals); following them from profile to profile (<b>auto-coincidence</b>) measures vertical heave.
+        <b>Top:</b> spectrum of isopycnal depth at seven depths. The largest peak is the semidiurnal tide (M2),
+        with a second near the inertial frequency <em>f</em> (~1.4 cycles/day at 44.5° N).
+        <b>Middle:</b> amplitudes from 2-day block fits. Diurnal (K1) and near-inertial (<em>f</em>) heave come and go,
+        reaching 8–9 m at 130 m. <b>Bottom:</b> isopycnal depth at 80 and 100 m with the fitted K1 + <em>f</em> + M2 signal.
+        The platform ADCP (<b>hetero-coincidence</b>; see Currents in 3-D) puts 70% of current variance near-inertial,
+        rotating clockwise. Model: <b>vertical displacement</b> by internal waves.</p>
     </section>
 
     <section class="panel">
-      <h2><span class="theme-num">2 · </span>Self &amp; inter-sensor coincidence</h2>
-      <div class="figph">[ figure placeholder — self- and inter-sensor coincident anomalies ]</div>
-      <p class="caption">One-line caption stub. Self-coincidence (one sensor, repeated across
-        profiles) and inter-sensor coincidence (anomalies registering across multiple sensors).</p>
+      <h2><span class="theme-num">2 · </span>Satellite SST vs. upper-profile temperature</h2>
+      <figure><img src="figs/p2_xeno_sst_sb_2024.png" alt="Slope Base 2024 profiler surface temperature vs NOAA Coral Reef Watch SST, with running skill band"></figure>
+      <!-- previous caption: Slope Base, 2024: daily mean of the profiler's 10 shallowest temperatures (profiles whose top stayed below 15 m dropped) vs NOAA Coral Reef Watch satellite SST. Skill against the SST climatology is 0.71 on days with a mixed layer and 0.61 on "No MLD" days (bias +0.17 °C, RMSE 0.36 °C). Top band: 15-day running skill. No profiler data mid-May to mid-August. -->
+      <p class="caption">Slope Base, 2024: daily mean of the profiler's 10 shallowest temperatures vs NOAA Coral Reef Watch
+        CoralTemp satellite SST (5 km, daily); profiles whose top stayed below 15 m are dropped. Profiler vs. outside data
+        is <b>xeno-coincidence</b>. Skill against the SST climatology is 0.71 on days with a mixed layer (bias +0.17 °C,
+        RMSE 0.36 °C) and 0.61 on "No MLD" days (bias +0.11 °C, RMSE 0.45 °C). Top band: 15-day running skill on
+        mixed-layer days (green ≥ 0.5, blue 0–0.5, red &lt; 0). No profiler data 7 May – 14 Aug.</p>
     </section>
 
     <section class="panel">
-      <h2><span class="theme-num">3 · </span>Pycnocline signals: internal waves &amp; water-mass emplacement</h2>
-      <div class="figph">[ figure placeholder — pycnocline coincident signal over tidal cycles ]</div>
-      <p class="caption">One-line caption stub. Coincident signals at/near the pycnocline
-        interpreted as internal waves and coherent water-mass emplacement over multiple tidal cycles.</p>
+      <h2><span class="theme-num">3 · </span>Subsurface oxygen maximum and chlorophyll</h2>
+      <!-- panel 3 option A: seasonal 2 x 2 from observations.md (co-author Isabella) -->
+      <figure class="quad">
+        <div class="cell"><span class="tag">Jan 1–20</span><img src="figs/obs04_meanstd_2024-01-01_20.png" alt="Chlorophyll and DO mean and std, 1-20 Jan 2024"></div>
+        <div class="cell"><span class="tag">Mar 13 – Apr 5</span><img src="figs/obs05_meanstd_2024-03-13_04-05.png" alt="Chlorophyll and DO mean and std, 13 Mar - 5 Apr 2024"></div>
+        <div class="cell"><span class="tag">Sep 7–30</span><img src="figs/obs06_meanstd_2024-09-07_30.png" alt="Chlorophyll and DO mean and std, 7-30 Sep 2024"></div>
+        <div class="cell"><span class="tag">Nov 22 – Dec 14</span><img src="figs/obs07_meanstd_2024-11-22_12-14.png" alt="Chlorophyll and DO mean and std, 22 Nov - 14 Dec 2024"></div>
+      </figure>
+      <p class="caption">Slope Base, 2024: chlorophyll (black) and dissolved oxygen (red), mean ± std over each window.
+        <b>Sensors:</b> a weak chlorophyll maximum near 12 m in March becomes a deep chlorophyll maximum (DCM)
+        near 33 m by September and is gone by winter. In September DO matches its shape (hetero-coincidence), with the
+        DCM just below the DO maximum. No profiler data 7 May – 14 Aug.
+        <b>Hypotheses</b> (local source-sink), with the next sensor to check:
+        (1) phytoplankton sink after depleting surface nutrients, so test with nitrate;
+        (2) respiration at the base of the DCM consumes the oxygen;
+        (3) light limits photosynthesis at depth, so test with PAR.
+        <b>Candidate artifact:</b> phytoplankton drive the subsurface oxygen maximum.</p>
+      <!-- panel 3 option B (inactive): mixed set from observations.md (co-author Isabella)
+      <figure class="quad">
+        <div class="cell"><span class="tag">a · Mar 27, profiles 3–6</span><img src="figs/obs01_chl_do_2024-03-27_p3-6.png" alt="Four consecutive chlorophyll and DO profiles, 27 Mar 2024"></div>
+        <div class="cell"><span class="tag">b · Sep 7–30, mean ± std</span><img src="figs/obs06_meanstd_2024-09-07_30.png" alt="Chlorophyll and DO mean and std, 7-30 Sep 2024"></div>
+        <div class="cell"><span class="tag">c · Aug 20–22, mean ± std</span><img src="figs/obs10_meanstd_2024-08-20_22.png" alt="Chlorophyll and DO mean and std, 20-22 Aug 2024"></div>
+        <div class="cell"><span class="tag">d · Aug 16, noon profile</span><img src="figs/obs11_chl_do_omz_2024-08-16.png" alt="Single chlorophyll and DO profile, 16 Aug 2024, with a DO minimum near 60 m"></div>
+      </figure>
+      <p class="caption">Slope Base, 2024. Chlorophyll (bottom axis) and dissolved oxygen (top axis).
+        (a) Four consecutive profiles: the chlorophyll and oxygen gradients deepen together over several hours.
+        (b) In late summer DO tracks the chlorophyll shape closely. (c) The deep chlorophyll maximum (DCM, ~27 m)
+        sits below the DO maximum (~20 m), the usual arrangement. (d) A DO minimum near 60 m (highlighted) below the DCM.
+        Candidate causes for the offset: phytoplankton sinking after depleting surface nutrients; respiration at
+        the base of the DCM; light-limited photosynthesis at depth.</p>
+      -->
     </section>
 
-    <section class="panel">
-      <h2><span class="theme-num">4 · </span>Corroborated coincidence + open, reproducible science</h2>
-      <div class="figph">[ figure placeholder — external corroboration + cloud/open-science ]</div>
-      <p class="caption">One-line caption stub. Corroboration from external sources (deep
-        profilers, circulation models, remote sensing, Argo) and the cloud/open-science
-        workflow (public S3, DOI-archived releases, step-by-step GitHub repo).</p>
+    <section class="panel fw">
+      <h2>Framework</h2>
+      <!-- sensors -> hypotheses (top arc), hypotheses -> sensors (bottom arc), hypotheses -> artifacts.
+           viewBox 1400 x 600. -->
+      <div class="fw-diagram">
+        <svg viewBox="0 0 1400 600" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="fw-head" viewBox="0 0 10 10" refX="7" refY="5"
+                    markerWidth="3.4" markerHeight="3.4" orient="auto-start-reverse">
+              <path d="M0,0 L10,5 L0,10 z" fill="#123a5e"/>
+            </marker>
+          </defs>
+          <g fill="none" stroke="#123a5e" stroke-width="20" stroke-linecap="round">
+            <path d="M 250 180 C 420 20, 830 20, 990 180" marker-end="url(#fw-head)"/>
+            <path d="M 990 320 C 830 480, 420 480, 250 320" marker-end="url(#fw-head)"/>
+            <path d="M 1110 320 L 1165 450" marker-end="url(#fw-head)"/>
+          </g>
+          <g font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="100"
+             text-anchor="middle" dominant-baseline="middle" fill="#123a5e">
+            <text x="230" y="250">sensors</text>
+            <text x="1020" y="250">hypotheses</text>
+            <text x="1150" y="540">artifacts</text>
+          </g>
+        </svg>
+      </div>
+      <ul class="fw-list">
+        <li><b>Sensors suggest hypotheses; hypotheses suggest data analysis.</b> The process can produce
+          interpretive <b>artifacts</b>, such as phytoplankton driving the
+          subsurface oxygen maximum (SOM; see panel 3).</li>
+        <li><b>Sensor view</b> with respect to per-sensor climatologies:
+          <ul>
+            <li>canonical profile variability <span class="gloss">(e.g. mixed layer depth)</span></li>
+            <li>auto-coincidence <span class="gloss">(one sensor, many profiles)</span></li>
+            <li>hetero-coincidence <span class="gloss">(several profiler sensors)</span></li>
+            <li>xeno-coincidence <span class="gloss">(profiler + outside data: satellite, Argo, models)</span></li>
+          </ul></li>
+        <li><b>Hypothesis view:</b> Four (or more) models acting in concert:
+          <ul>
+            <li>intrusion <span class="gloss">(water mass, interacting slabs)</span></li>
+            <li>local source-sink <span class="gloss">(e.g. photosynthesis)</span></li>
+            <li>vertical displacement <span class="gloss">(heave, internal waves)</span></li>
+            <li>instrument artifacts <span class="gloss">(non-physical signals)</span></li>
+          </ul></li>
+      </ul>
     </section>
-
   </main>
 
   <footer class="footer">
     <span>github.com/robfatland/argosy</span>
     <span>Jupyter Book: robfatland.github.io/argosy</span>
-    <span>AGU26 · OS31D · Long-Term Ocean Observatories as Drivers of Sensor &amp; Data Science Innovation</span>
+    <span>AGU26 · OS31D · 1048 Long-Term Ocean Observatories as Drivers of Sensor &amp; Data Science Innovation</span>
   </footer>
 
 </div>
